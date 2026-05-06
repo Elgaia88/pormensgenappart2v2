@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kuis Bab 3 Versi 2</title>
+    <style>
+        :root {
+            --bg-quiz: #1e272e;
+            --card-quiz: #ffffff;
+            --text-main: #2f3542;
+            --option-font: #ffffff; 
+            --option-btn-bg: #57604f; /* Warna latar tombol hijau lumut */
+            --correct: #2ed573;
+            --wrong: #ff4757;
+            --accent: #ffa502;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background-color: var(--bg-quiz);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        #main-wrapper {
+            background: var(--card-quiz);
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+            text-align: center;
+        }
+
+        .hidden { display: none; }
+
+        #timer-box {
+            font-size: 28px;
+            color: var(--wrong);
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .q-text { font-size: 1.25rem; font-weight: bold; margin-bottom: 20px; color: var(--text-main); }
+
+        .btn-grid { display: grid; gap: 12px; }
+
+        .ans-btn {
+            background-color: var(--option-btn-bg);
+            color: var(--option-font);
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        .ans-btn:hover:not([disabled]) { filter: brightness(1.2); }
+        .correct-ans { background-color: var(--correct) !important; color: white; }
+        .wrong-ans { background-color: var(--wrong) !important; color: white; }
+
+        input[type="text"] {
+            padding: 12px;
+            width: 80%;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+            margin-bottom: 20px;
+        }
+
+        .start-btn {
+            background-color: var(--accent);
+            color: white;
+            padding: 12px 40px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        #review-container {
+            text-align: left;
+            margin-top: 20px;
+            max-height: 350px;
+            overflow-y: auto;
+            border-top: 2px solid #eee;
+            padding-top: 15px;
+        }
+        .item-rvw { margin-bottom: 10px; font-size: 0.9rem; border-bottom: 1px solid #f1f1f1; padding-bottom: 5px; }
+    </style>
+</head>
+<body>
+
+<div id="main-wrapper">
+    <h1 id="header-title">Bab 3 190-195</h1>
+
+    <div id="screen-start">
+        <p>Silakan isi nama untuk memulai kuis versi baru:</p>
+        <input type="text" id="inp-name" placeholder="Nama Anda...">
+        <br>
+        <button class="start-btn" onclick="startMe()">Mulai Sekarang</button>
+    </div>
+
+    <div id="screen-quiz" class="hidden">
+        <div id="timer-box">30</div>
+        <p id="q-number"></p>
+        <div class="q-text" id="q-display"></div>
+        <div class="btn-grid" id="ans-grid"></div>
+    </div>
+
+    <div id="screen-result" class="hidden">
+        <h2>Skor Akhir <span id="res-player"></span></h2>
+        <h1 id="res-score">0</h1>
+        <div id="review-container"></div>
+        <button class="start-btn" style="margin-top:20px" onclick="location.reload()">Main Lagi</button>
+    </div>
+</div>
+
+<script>
+    const dataBank = [
+        { q: "Mengapa eksploitasi SDA berlebihan memicu pemanasan global?", a: "Karena ketidakseimbangan ekologi", o: ["Karena ketidakseimbangan ekologi", "Karena pertambahan penduduk", "Karena dangkalan sunda", "Karena letak geografis"] },
+        { q: "Status yang diperoleh karena pihak lain memberikan penghargaan disebut...", a: "Assigned Status", o: ["Assigned Status", "Ascribed Status", "Achieved Status", "Etnis Status"] },
+        { q: "Suku bangsa dibedakan berdasarkan kesadaran akan identitas...", a: "Kebudayaan", o: ["Kebudayaan", "Ekonomi", "Politik", "Geologis"] },
+        { q: "Apa yang dimaksud dengan diferensiasi sosial berdasarkan ras?", a: "Pengelompokan berdasarkan ciri fisik bawaan", o: ["Pengelompokan berdasarkan ciri fisik bawaan", "Pengelompokan berdasarkan kekayaan", "Pengelompokan berdasarkan agama", "Pengelompokan berdasarkan wilayah"] },
+        { q: "Menurut Pitirim A. Sorokin, stratifikasi adalah pembedaan penduduk ke dalam...", a: "Kelas-kelas yang hierarki", o: ["Kelas-kelas yang hierarki", "Kelompok horizontal", "Suku bangsa", "Negara kepulauan"] },
+        { q: "Contoh dari strata sosial rendah (lower class) biasanya diukur dari...", a: "Kekayaan dan kekuasaan yang minim", o: ["Kekayaan dan kekuasaan yang minim", "Pendidikan tinggi", "Gelar bangsawan", "Keturunan raja"] },
+        { q: "Apa ciri utama stratifikasi sosial terbuka?", a: "Kemungkinan mobilitas sangat tinggi", o: ["Kemungkinan mobilitas sangat tinggi", "Mobilitas hanya horizontal", "Bersifat diskriminatif", "Status diperoleh sejak lahir"] },
+        { q: "Sirkum Mediterania dan Sirkum Pasifik adalah bagian dari kondisi...", a: "Geologis Indonesia", o: ["Geologis Indonesia", "Geografis Indonesia", "Mitigasi Bencana", "Diferensiasi Sosial"] },
+        { q: "Apa tujuan utama dibentuknya BNPB oleh pemerintah?", a: "Masalah mitigasi bencana", o: ["Masalah mitigasi bencana", "Masalah kependudukan", "Masalah stratifikasi", "Masalah dangkalan"] },
+        { q: "Tindakan 'gotong-royong saluran drainase' adalah mitigasi masyarakat untuk...", a: "Bencana banjir", o: ["Bencana banjir", "Gempa bumi", "Gunung meletus", "Tsunami"] },
+        { q: "Stratifikasi sosial yang memiliki dasar ekonomi dan paling awal muncul adalah...", a: "Perbudakan", o: ["Perbudakan", "Kasta", "Kelas Sosial", "Gender"] },
+        { q: "Kasta Brahmana dan Ksatria ditemukan dalam sistem kasta di negara...", a: "India", o: ["India", "Indonesia", "Australia", "Eurasia"] },
+        { q: "Status yang berkaitan erat dengan achieved status adalah...", a: "Assigned status", o: ["Assigned status", "Ascribed status", "Status lahir", "Status ras"] },
+        { q: "Diferensiasi sosial berdasarkan gender didasarkan pada harapan...", a: "Budaya terhadap laki-laki dan perempuan", o: ["Budaya terhadap laki-laki dan perempuan", "Fisik rasial", "Kekuatan ekonomi", "Tingkat pendidikan"] },
+        { q: "Apa dampak eksploitasi SDA terhadap massa tanah?", a: "Ketidakstabilan massa tanah dan batuan", o: ["Ketidakstabilan massa tanah dan batuan", "Penyuburan tanah", "Peningkatan dangkalan", "Perluasan benua"] },
+        { q: "Dangkalan Sahul merupakan bagian dari kondisi...", a: "Geologis wilayah Indonesia", o: ["Geologis wilayah Indonesia", "Iklim tropis", "Mitigasi struktural", "Ascribed status"] },
+        { q: "Penyelenggaraan penyuluhan bencana termasuk kegiatan mitigasi melalui...", a: "Pendidikan dan pelatihan", o: ["Pendidikan dan pelatihan", "Pembangunan fisik", "Tata ruang", "Building code"] },
+        { q: "Pelajar yang mengerjakan PR adalah contoh pelaksanaan...", a: "Peran Sosial", o: ["Peran Sosial", "Status Sosial", "Stratifikasi", "Kasta"] },
+        { q: "Salah satu penyebab perubahan potensi SDA adalah pencemaran...", a: "Lingkungan", o: ["Lingkungan", "Budaya", "Status", "Kasta"] },
+        { q: "Indonesia terletak di antara dua benua besar, yaitu...", a: "Asia dan Australia", o: ["Asia dan Australia", "Asia dan Eropa", "Eropa dan Amerika", "Afrika dan Australia"] }
+    ];
+
+    let quizSet = [];
+    let curQ = 0;
+    let point = 0;
+    let clock;
+    let timeRem = 30;
+    let pName = "";
+    let logs = [];
+
+    function shuffleArr(array) {
+        return array.sort(() => Math.random() - 0.5);
+    }
+
+    function startMe() {
+        pName = document.getElementById('inp-name').value;
+        if(!pName) return alert("Nama jangan kosong!");
+        
+        document.getElementById('screen-start').classList.add('hidden');
+        document.getElementById('screen-quiz').classList.remove('hidden');
+        
+        quizSet = shuffleArr([...dataBank]);
+        loadQ();
+    }
+
+    function loadQ() {
+        if(curQ >= 20) return finish();
+        
+        clearInterval(clock);
+        timeRem = 30;
+        document.getElementById('timer-box').innerText = timeRem;
+        document.getElementById('q-number').innerText = `Pertanyaan ${curQ + 1} dari 20`;
+        
+        const data = quizSet[curQ];
+        document.getElementById('q-display').innerText = data.q;
+        
+        const grid = document.getElementById('ans-grid');
+        grid.innerHTML = "";
+        
+        const options = shuffleArr([...data.o]);
+        options.forEach(val => {
+            const b = document.createElement('button');
+            b.innerText = val;
+            b.className = "ans-btn";
+            b.onclick = () => validate(val, data.a, b);
+            grid.appendChild(b);
+        });
+
+        clock = setInterval(() => {
+            timeRem--;
+            document.getElementById('timer-box').innerText = timeRem;
+            if(timeRem <= 0) {
+                clearInterval(clock);
+                validate(null, data.a, null);
+            }
+        }, 1000);
+    }
+
+    function validate(userAns, rightAns, target) {
+        clearInterval(clock);
+        const btns = document.querySelectorAll('.ans-btn');
+        btns.forEach(btn => btn.disabled = true);
+
+        logs.push({ q: quizSet[curQ].q, u: userAns || "Waktu Habis", r: rightAns });
+
+        if(userAns === rightAns) {
+            point++;
+            target.classList.add('correct-ans');
+        } else {
+            if(target) target.classList.add('wrong-ans');
+            btns.forEach(btn => {
+                if(btn.innerText === rightAns) btn.classList.add('correct-ans');
+            });
+        }
+
+        setTimeout(() => {
+            curQ++;
+            loadQ();
+        }, 2000);
+    }
+
+    function finish() {
+        document.getElementById('screen-quiz').classList.add('hidden');
+        document.getElementById('screen-result').classList.remove('hidden');
+        document.getElementById('res-player').innerText = pName;
+        
+        const final = (point / 20) * 100;
+        document.getElementById('res-score').innerText = `Skor: ${final}`;
+
+        const rv = document.getElementById('review-container');
+        rv.innerHTML = "<h4>Review Jawaban:</h4>";
+        logs.forEach((item, i) => {
+            rv.innerHTML += `
+                <div class="item-rvw">
+                    <b>${i+1}. ${item.q}</b><br>
+                    Anda: <span style="color:${item.u === item.r ? 'green' : 'red'}">${item.u}</span> | 
+                    Benar: <span style="color:green">${item.r}</span>
+                </div>
+            `;
+        });
+    }
+</script>
+
+</body>
+</html>
